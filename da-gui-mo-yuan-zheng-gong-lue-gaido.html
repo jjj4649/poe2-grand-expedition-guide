@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>大規模遠征 攻略ガイド</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1ee; --panel:#fbfcfa; --panel2:#e6ece7; --ink:#1c2a26; --sub:#5a6b63;
+  --line:#c9d4cb; --sea:#14655c; --sea-ink:#0d4a43; --gold:#9a6b14; --gold-bg:#f6ecd2;
+  --red:#b03327; --red-bg:#f9e3df; --ok:#1e7a3c; --ok-bg:#e0f0e2; --warn:#96600a; --warn-bg:#f7ecd2;
+  --chip:#e2eae3; --shadow:0 2px 10px rgba(20,50,42,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c1512; --panel:#14201b; --panel2:#1a2a23; --ink:#e8efe9; --sub:#9db3a6;
+    --line:#2b4036; --sea:#3fbfa9; --sea-ink:#7fe0cd; --gold:#e3b959; --gold-bg:#33290f;
+    --red:#ff8a7a; --red-bg:#3a1a15; --ok:#7fd79a; --ok-bg:#14301d; --warn:#eec27a; --warn-bg:#33290f;
+    --chip:#1e3229; --shadow:0 2px 12px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-size:16px;line-height:1.65;
+  padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 96px);}
+main{max-width:920px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif;line-height:1.35}
+button{font-family:inherit;cursor:pointer;min-height:44px}
+a{color:var(--sea-ink)}
+.hero{padding:26px 0 6px}
+.hero .kicker{color:var(--sea-ink);font-weight:900;letter-spacing:.14em;font-size:13px}
+.hero h1{font-size:clamp(30px,7vw,46px);margin:6px 0 8px}
+.hero p{color:var(--sub);margin:0;max-width:42em}
+.hero p b{color:var(--ink)}
+.tabs{background:var(--bg);padding:12px 0 10px;
+  display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line)}
+@media(min-width:700px){.tabs{position:sticky;top:0;z-index:20}}
+.tabs a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;
+  background:var(--chip);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.tabs a:active{background:var(--sea);color:#fff}
+section{padding-top:30px}
+section>h2{font-size:clamp(22px,5vw,30px);margin:0 0 6px}
+section>.lead{color:var(--sub);margin:0 0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:19px}
+.card p{margin:6px 0}
+.small{font-size:13.5px;color:var(--sub)}
+.grid{display:grid;gap:14px}
+@media(min-width:700px){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}}
+.modes{display:grid;gap:10px}
+@media(min-width:700px){.modes{grid-template-columns:1fr 1fr 1fr}}
+.mode{text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;color:var(--ink)}
+.mode .t{font-weight:900;font-size:18px;display:block}
+.mode .d{color:var(--sub);font-size:14px;display:block;margin-top:4px}
+.mode[aria-pressed="true"]{border-color:var(--sea);background:var(--panel2)}
+.mode .tag{display:inline-block;background:var(--gold-bg);color:var(--gold);font-weight:900;font-size:12px;
+  border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.plan{margin-top:14px}
+.plan .row{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.plan .row:last-child{border-bottom:none}
+.plan .k{flex:0 0 7.5em;font-weight:900;color:var(--sea-ink)}
+@media(max-width:520px){.plan .row{flex-direction:column;gap:2px}.plan .k{flex:none}}
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);align-items:flex-start}
+.steps li:last-child{border-bottom:none}
+.steps .n{counter-increment:st;flex:0 0 34px;height:34px;border-radius:50%;background:var(--sea);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:900}
+.steps .n::before{content:counter(st)}
+.steps b{display:block}
+.steps span{color:var(--sub);font-size:14.5px}
+.chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:14px 0}
+.node{flex:1 1 100px;background:var(--panel2);border:2px solid var(--sea);border-radius:14px;padding:12px;text-align:center}
+.node .big{font-size:26px;font-weight:900;font-family:"Shippori Mincho B1",serif;display:block}
+.node .cap{font-size:12.5px;color:var(--sub);display:block;line-height:1.45}
+.node.gold{border-color:var(--gold);background:var(--gold-bg)}
+.node.last{border-color:var(--gold)}
+.arrow{align-self:center;font-weight:900;color:var(--sea-ink);font-size:20px}
+@media(max-width:640px){.arrow{transform:rotate(90deg);flex-basis:100%;text-align:center}.node{flex-basis:100%}}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.badge{border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;background:var(--chip)}
+.badge.red{background:var(--red-bg);color:var(--red)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.gold{background:var(--gold-bg);color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--sea-ink);font-size:13.5px;letter-spacing:.04em}
+@media(max-width:640px){
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;background:var(--panel)}
+  td{border:none;padding:4px 0}
+  td::before{content:attr(data-k);display:block;font-size:12px;font-weight:900;color:var(--sea-ink)}
+  td:first-child{font-weight:900;font-size:16.5px}
+  td:first-child::before{content:""}
+}
+.judge label{display:block;font-weight:900;margin:16px 0 8px}
+.judge label:first-child{margin-top:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{background:var(--chip);border:2px solid transparent;border-radius:999px;padding:8px 16px;font-weight:700;color:var(--ink);font-size:15px}
+.opt[aria-pressed="true"]{border-color:var(--sea);background:var(--panel2)}
+.opt.danger[aria-pressed="true"]{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.verdict{margin-top:18px;border-radius:14px;padding:16px;font-size:16.5px}
+.verdict .vt{font-weight:900;font-size:20px;display:block;margin-bottom:4px}
+.verdict.ok{background:var(--ok-bg)} .verdict.warn{background:var(--warn-bg)} .verdict.ng{background:var(--red-bg)}
+input[type=number]{font-family:inherit;font-size:17px;font-weight:700;color:var(--ink);
+  background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:8em;min-height:48px}
+#pctJudge input[type=number]{width:6.2em}
+.pctline{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.pctline:last-child{border-bottom:none}
+.pctline .pn{font-weight:900;flex:1 1 11em}
+.pctline .pv{font-weight:900;color:var(--sea-ink)}
+.calcrow{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end}
+.calcrow .f{display:flex;flex-direction:column;gap:6px}
+.calcrow .f span{font-weight:900;font-size:14px}
+.calc-out{margin-top:16px;background:var(--panel2);border-radius:14px;padding:16px}
+.calc-out .big{font-size:26px;font-weight:900}
+.check{display:flex;flex-direction:column;gap:10px}
+.check button{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:14px 16px;color:var(--ink);font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+.check button .box{flex:0 0 26px;height:26px;border:2px solid var(--sea);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-weight:900;color:transparent}
+.check button[aria-pressed="true"]{opacity:.62}
+.check button[aria-pressed="true"] .box{background:var(--sea);color:#fff}
+.check button b{display:block}
+.check button span{color:var(--sub);font-size:14px}
+.callout{border-radius:14px;padding:16px;margin:14px 0}
+.callout.red{background:var(--red-bg)} .callout.gold{background:var(--gold-bg)} .callout.ok{background:var(--ok-bg)}
+.callout b.t{display:block;font-size:17px;margin-bottom:4px}
+ul.tight{margin:8px 0;padding-left:1.3em}
+ul.tight li{margin:5px 0}
+.src{font-size:13.5px;color:var(--sub)}
+.src li{margin:6px 0;word-break:break-all}
+footer{margin-top:36px;border-top:1px solid var(--line);padding-top:16px;color:var(--sub);font-size:13.5px}
+.rune{font-family:"Shippori Mincho B1",serif;font-weight:800}
+.spec{margin:14px 0}
+.spec .cap2{font-weight:900;color:var(--sea-ink);margin:14px 0 8px}
+.spec .cap2:first-child{margin-top:0}
+.waverow{display:flex;align-items:center;gap:8px;margin:7px 0}
+.waverow .wl{flex:0 0 4.6em;font-weight:900;font-size:13.5px;color:var(--sub)}
+.slots{display:flex;gap:6px;flex:1;min-width:0}
+.slot{flex:1;min-width:0;text-align:center;border:2px solid var(--line);border-radius:10px;
+  padding:7px 2px;font-weight:900;font-size:14.5px;background:var(--panel2);line-height:1.3}
+.slot small{display:block;font-size:10.5px;font-weight:700;color:var(--sub)}
+.slot.off{opacity:.32}
+.slot.fixed{border-color:var(--sea)}
+.slot.goldf{border-color:var(--gold);background:var(--gold-bg);box-shadow:inset 0 0 0 2px var(--gold)}
+.slot.bad{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.slot.bad small{color:var(--red)}
+.inherit{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:10px 0}
+.inherit .box2{flex:1 1 150px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2)}
+.inherit .box2 b{display:block;margin-bottom:4px}
+.inherit .box2 span{font-size:13.5px;color:var(--sub)}
+.inherit .box2.goldb{border-color:var(--gold);background:var(--gold-bg)}
+.inherit .arr2{align-self:center;font-weight:900;color:var(--sea-ink);font-size:20px}
+@media(max-width:640px){.inherit .arr2{transform:rotate(90deg);flex-basis:100%;text-align:center}.waverow .wl{flex-basis:3.6em}.slot{font-size:13px}}
+.view{display:none}
+.view.active{display:block}
+.conclusion{background:var(--gold-bg);border-radius:14px;padding:14px 16px;margin:16px 0 4px;font-size:15.5px}
+.conclusion b{color:var(--gold)}
+.menu{display:grid;gap:10px;margin-top:16px}
+@media(min-width:700px){.menu{grid-template-columns:1fr 1fr}}
+.menu a{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:16px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);min-height:76px}
+.menu a:active{border-color:var(--sea);background:var(--panel2)}
+.menu .no{flex:0 0 40px;height:40px;border-radius:12px;background:var(--chip);color:var(--sea-ink);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px}
+.menu .mt{font-weight:900;font-size:17.5px;display:block;line-height:1.4}
+.menu .md{color:var(--sub);font-size:13.5px;display:block;line-height:1.45;margin-top:2px}
+.menu .arr{margin-left:auto;color:var(--sea-ink);font-weight:900;font-size:20px;flex:0 0 auto}
+.menu .rec{display:inline-block;background:var(--gold-bg);color:var(--gold);font-weight:900;font-size:11.5px;
+  border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:2px}
+.detailbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0 10px;
+  display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.detailbar[hidden]{display:none}
+.detailbar button{background:var(--sea);color:#fff;border:none;border-radius:999px;
+  padding:10px 18px;font-weight:900;font-size:15px;min-height:48px}
+.detailbar .dt{font-weight:900;color:var(--sub);font-size:14px}
+.bottombar{position:fixed;left:0;right:0;z-index:30;
+  bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 108px);
+  display:flex;justify-content:center;pointer-events:none;padding:0 16px}
+.bottombar[hidden]{display:none}
+.bottombar .inner{pointer-events:auto;display:flex;gap:8px;background:var(--panel);
+  border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 6px 24px rgba(20,50,42,.22);
+  max-width:560px;width:100%}
+.bottombar button{flex:1;border:none;border-radius:999px;padding:12px 10px;font-weight:900;font-size:15px;min-height:52px}
+.bottombar .back{background:var(--sea);color:#fff}
+.bottombar .next{background:var(--chip);color:var(--ink)}
+.bottombar button:disabled{opacity:.35}
+@media(min-width:700px){.bottombar{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px)}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <div class="kicker">PATH OF EXILE 2 ／ エンドゲーム金策</div>
+  <h1>大規模遠征 攻略ガイド</h1>
+  <p>知りたい項目をタップしてください。その項目だけが開きます。</p>
+</header>
+
+<div id="home" class="view active">
+  <div class="conclusion"><b>結論だけ先に：</b>通貨チェストで安定して稼ぎ、レムナントは「得な報酬のときだけ」最後に戦う。</div>
+  <nav class="menu" aria-label="項目一覧">
+    <a href="#plan"><span class="no">01</span><span><span class="mt">今日の回し方<span class="rec">おすすめ</span></span><span class="md">安全・標準・本気の3段階</span></span><span class="arr">›</span></a>
+    <a href="#before"><span class="no">02</span><span><span class="mt">入る前の準備</span><span class="md">噂の見分け方・島の効果チェック</span></span><span class="arr">›</span></a>
+    <a href="#chain"><span class="no">03</span><span><span class="mt">爆薬のつなぎ方</span><span class="md">置く順番・波の増え方・金枠の引き継ぎ</span></span><span class="arr">›</span></a>
+    <a href="#judge"><span class="no">04</span><span><span class="mt">レムナント判定</span><span class="md">戦う？見送る？＋「力」の位置で報酬を読む</span></span><span class="arr">›</span></a>
+    <a href="#danger"><span class="no">05</span><span><span class="mt">危ない刻印</span><span class="md">瀉血・火山など、出血剣で痛いもの</span></span><span class="arr">›</span></a>
+    <a href="#tablet"><span class="no">06</span><span><span class="mt">石板の買い方</span><span class="md">選び方・%の厳選ライン・値段の目安</span></span><span class="arr">›</span></a>
+    <a href="#waystone"><span class="no">07</span><span><span class="mt">ウェイストーンの選び方</span><span class="md">効果の数・中身の判定ツール</span></span><span class="arr">›</span></a>
+    <a href="#loot"><span class="no">08</span><span><span class="mt">報酬と売り物</span><span class="md">拾った物の扱いと価格の目安</span></span><span class="arr">›</span></a>
+    <a href="#atlas"><span class="no">09</span><span><span class="mt">アトラス設定</span><span class="md">回し方別のパッシブとマスター</span></span><span class="arr">›</span></a>
+    <a href="#sources"><span class="no">10</span><span><span class="mt">出典・価格の注意</span><span class="md">確認日と、買う前に見ること</span></span><span class="arr">›</span></a>
+  </nav>
+</div>
+
+<div class="detailbar" id="detailBar" hidden>
+  <button type="button" id="backTop">← 一覧に戻る</button>
+  <span class="dt" id="detailTitle"></span>
+</div>
+
+<section id="plan" class="view">
+  <h2>今日の回し方（3段階）</h2>
+  <p class="lead">強さと投資で3段階。いまの推奨は真ん中の「標準」です。タップで中身が切り替わります。</p>
+  <div class="modes" role="group" aria-label="回し方の選択">
+    <button class="mode" data-mode="safe" aria-pressed="false">
+      <span class="tag">投資ゼロ</span><span class="t">安全チェスト周回</span>
+      <span class="d">石板なし・レムナントはほぼ無視。死なずに神を拾う形。</span>
+    </button>
+    <button class="mode" data-mode="std" aria-pressed="true">
+      <span class="tag">いまの推奨</span><span class="t">標準（チェスト＋得なレムナント）</span>
+      <span class="d">安い石板2枚＋効果5個の石。得な報酬だけ最後に戦う。</span>
+    </button>
+    <button class="mode" data-mode="juice" aria-pressed="false">
+      <span class="tag">上級・高投資</span><span class="t">本気チェーン</span>
+      <span class="d">石板3枚＋効果8個。刻印を10個以上重ねる最難関の稼ぎ方。</span>
+    </button>
+  </div>
+  <div class="card plan" id="planCard" aria-live="polite"></div>
+  <div class="callout gold">
+    <b class="t">段階を上げる目安</b>
+    「最後のレムナントが、最初のレムナントと同じくらいの速さで溶ける」ようになったら1段階上へ。逆に1マップで2回以上死ぬなら、投資を下げる前にウェイストーンをティア14へ落とす方が先です（ティア15の大規模遠征はエリアレベル81、ティア14でも完全系通貨の出る79に届きます）。
+  </div>
+</section>
+
+<section id="before" class="view">
+  <h2>入る前の準備</h2>
+  <p class="lead">ログブック（航海日誌）を使う前に、ここだけ確認。タップでチェックできます（この画面だけのメモです）。</p>
+  <div class="check" id="preCheck">
+    <button aria-pressed="false"><span class="box">✓</span><span><b>噂（うわさ）が3つ以上ある海域を開く</b><span>船アイコンにカーソルを合わせると最大3つ表示。3つ以上なら大規模遠征が5つ以上出ることも。2つ以下は別の海域を優先（2つで大規模遠征2つ＋ボス、という報告あり）。</span></span></button>
+    <button aria-pressed="false"><span class="box">✓</span><span><b>特別な噂を見分ける</b><span>「落ちたる星…」＝完全なフラックス確定の島で最優先。「未知の遺跡…」＝新しい海域を無料で開ける。「すべてが輝く」＝金だけ、「ほぼ楽園」＝経験値だけ（アイテムなし）なので金策では外す。</span></span></button>
+    <button aria-pressed="false"><span class="box">✓</span><span><b>島の効果を先に読む</b><span>チェスト目当てなら「チェストの中身2倍・チェストの印が多い・爆薬が多い・爆発範囲が広い」。レムナント目当てなら「全レムナント刻印5〜7個以上・レムナント追加・力のルーン確定」。良い石を使うのは読んでから。</span></span></button>
+    <button aria-pressed="false"><span class="box">✓</span><span><b>ログブックの値段を確認</b><span>12月27日時点で1個あたり高貴なオーブ約28個（神換算で約0.08個）。安いので惜しまず使ってよいが、買う前に相場確認。</span></span></button>
+    <button aria-pressed="false"><span class="box">✓</span><span><b>液体ヴェリシウムは本気チェーンのときだけ</b><span>レムナントの刻印を引き直す道具（1レムナントに1回）。神1個で約23個。チェスト周回では買わなくてよい。</span></span></button>
+    <button aria-pressed="false"><span class="box">✓</span><span><b>復活回数を確認してから入る</b><span>ウェイストーンの効果数で決まります（下の表）。効果6個以上は復活0回＝1回死んだらマップ終了。</span></span></button>
+  </div>
+</section>
+
+<section id="chain" class="view">
+  <h2>爆薬のつなぎ方</h2>
+  <p class="lead">大規模遠征は爆薬15個。置いた順に爆発し、<b>先に壊したレムナントの刻印（金の枠の1つ）が、後ろの全部の敵に乗り続けます</b>。だから順番がすべてです。</p>
+  <div class="card">
+    <h3>標準の順番（Fさんの形）</h3>
+    <div class="chain">
+      <div class="node gold"><span class="big">富</span><span class="cap">富のルーン<br>敵のレアリティ上昇<br>最初に拾うと全部に効く</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><span class="big">絆・力</span><span class="cap">絆＝レアが増える<br>力＝他の刻印と報酬が強化</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><span class="big">死・時・誓約</span><span class="cap">敵が合体・復活・増援<br>ドロップが増える組</span></div>
+      <div class="arrow">→</div>
+      <div class="node last"><span class="big">神報酬</span><span class="cap">神のオーブ等の<br>高額レムナントは最後</span></div>
+      <div class="arrow">→</div>
+      <div class="node last"><span class="big">通貨チェスト</span><span class="cap">明るい金色の印<br>最後にまとめて開ける</span></div>
+    </div>
+    <p class="small">序盤に神報酬レムナントを2連続でつないで負けた経験があるので、神報酬と通貨チェストは最後、がFさんの確定形です。刻印は同じものを重ねても増えない（1種類1個まで）ので、違う刻印を集める形になります。</p>
+  </div>
+  <div class="card">
+    <h3>刻印の仕様：波・金枠・引き継ぎ</h3>
+    <p>ここが一番ややこしいところです。結論は2つ。<b>そのレムナントの戦闘では、選んだ並びの刻印が全部付きます。次のレムナントへ引き継がれるのは、金の枠が付いた1つだけ</b>です。</p>
+
+    <div class="spec">
+      <p class="cap2">1. 最初から光っている1つは固定</p>
+      <p>レムナントを開く前から光っている刻印が1つあります（例：4番目の「月」）。これは最初から刻まれている分で、変えられません。報酬の候補は、<b>その刻印をその位置に含む並びだけ</b>が出ます。報酬を選ぶと残りの枠が決まり、その並び全部がその戦闘の敵に付きます。一部だけが付く形ではありません。</p>
+
+      <p class="cap2">2. 波ごとに、左から1つずつ増える（刻印5個＝4波の例）</p>
+      <div class="waverow"><span class="wl">1波目</span><div class="slots">
+        <span class="slot goldf">富<small>金枠</small></span><span class="slot">絆</span><span class="slot off">時</span><span class="slot fixed off">月<small>最初から</small></span><span class="slot bad off">瀉血</span>
+      </div></div>
+      <div class="waverow"><span class="wl">2波目</span><div class="slots">
+        <span class="slot goldf">富<small>金枠</small></span><span class="slot">絆</span><span class="slot">時</span><span class="slot fixed off">月<small>最初から</small></span><span class="slot bad off">瀉血</span>
+      </div></div>
+      <div class="waverow"><span class="wl">3波目</span><div class="slots">
+        <span class="slot goldf">富<small>金枠</small></span><span class="slot">絆</span><span class="slot">時</span><span class="slot fixed">月<small>最初から</small></span><span class="slot bad off">瀉血</span>
+      </div></div>
+      <div class="waverow"><span class="wl">4波目</span><div class="slots">
+        <span class="slot goldf">富<small>金枠</small></span><span class="slot">絆</span><span class="slot">時</span><span class="slot fixed">月<small>最初から</small></span><span class="slot bad">瀉血<small>最後だけ</small></span>
+      </div></div>
+      <p class="small">1波目は最初の2刻印、波が進むごとに1つずつ増え、最後の波で全部乗ります。だから<b>危ない刻印は右にあるほど楽</b>です。上の例の瀉血は一番右なので、付くのは最後の波の敵だけ。逆に左端にあると、ほぼ全波に付いてきます。ただし最後の波自体は全部乗って一番強いので、「右なら安全」ではなく「右なら短く済む」です。</p>
+
+      <p class="cap2">3. 次へ引き継がれるのは、金枠の1つだけ</p>
+      <div class="inherit">
+        <div class="box2"><b>このレムナント</b><span>富・絆・時・月・瀉血の全部が、この戦闘の敵に付く</span></div>
+        <div class="arr2">→</div>
+        <div class="box2 goldb"><b>金枠の「富」だけ</b><span>後ろの爆発全部（次のレムナントや敵）に乗り続ける</span></div>
+        <div class="arr2">→</div>
+        <div class="box2"><b>後ろ全部の敵</b><span>富の効果（敵のレアリティ上昇）が付いた状態で出てくる</span></div>
+      </div>
+      <p class="small">残りの4つ（絆・時・月・瀉血）は次へは行きません。金枠は選んだ後に動くことがあるので、<b>報酬を選んだ直後に、どれに金枠が付いたか確認</b>してください。なお、この引き継ぎはアトラスの「Double or Nothing」で変わります。Nothingなら伝わらず単体戦として見る形、Doubleなら25%で2つ伝わります（「アトラス設定」の項目）。</p>
+    </div>
+
+    <div class="grid grid2">
+      <div>
+        <p class="cap2" style="font-weight:900;color:var(--sea-ink);margin:8px 0">金枠だと得な刻印（先につなぐ）</p>
+        <div class="badges">
+          <span class="badge gold">富（最優先）</span>
+          <span class="badge ok">絆</span>
+          <span class="badge ok">死・時・誓約（ドロップ増）</span>
+          <span class="badge warn">力（報酬は上がるが危険も約2倍）</span>
+        </div>
+        <p class="small">得な刻印に金枠が付くレムナントは、爆薬の線の<b>前</b>に置くほど、後ろ全部に効いて得です。</p>
+      </div>
+      <div>
+        <p class="cap2" style="font-weight:900;color:var(--sea-ink);margin:8px 0">金枠だと危ない刻印（後ろ全部に広がる）</p>
+        <div class="badges">
+          <span class="badge red">瀉血</span>
+          <span class="badge red">火山</span>
+          <span class="badge red">麻痺</span>
+          <span class="badge red">竜巻</span>
+          <span class="badge red">石</span>
+        </div>
+        <p class="small">これらに金枠が付いたら、後ろ全部の敵に乗り続けます。<b>線の最後に回すか、爆発範囲に入れない</b>のが安全です。「月」は月の光線を呼ぶので足元注意ですが、上の5つほどの危険ではありません。</p>
+      </div>
+    </div>
+  </div>
+  <div class="grid grid2">
+    <div class="card">
+      <h3>置く前の下見</h3>
+      <ul class="tight">
+        <li>爆薬を置く前に島を一周して、レムナント・チェスト・洞窟の位置を見る。見ずに置かない。</li>
+        <li><b>明るい金色のカオスオーブ印</b>＝通貨チェスト。最優先。暗いチェストは通り道で拾う。</li>
+        <li><b>青い星印</b>＝レムナント。戦わないものは爆発範囲の外に置く（範囲に入れなければ発動しない）。</li>
+        <li>赤い旗＝敵。背が高く上が青い旗は刻印持ちの敵が出やすい（ログブックが落ちやすい）。</li>
+        <li>洞窟の印は爆薬で開ける。報酬レシピの解禁が進む。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>レムナント戦の仕組み（要点）</h3>
+      <ul class="tight">
+        <li><b>波の数＝刻印の数−1</b>（刻印6個なら5波）。波ごとの増え方と金枠の引き継ぎは、上の「刻印の仕様」の図を見てください。</li>
+        <li>報酬は1つのレムナントの中で選ぶもの。別々のレムナントをつないでも、その報酬にはなりません。つなぐ意味は、金枠の刻印を後ろへ伝えることです。</li>
+        <li>全滅させたらレムナントを砕いて報酬を受け取ります。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="judge" class="view">
+  <h2>レムナント判定（戦う？ 見送る？）</h2>
+  <p class="lead">報酬・刻印の数・危ない刻印を選ぶと、その場の判断を出します。危ない刻印が並びの<b>右端なら最後の波だけ</b>なので、判定より一段楽に見てよいです。金枠が危ない刻印に付いていたら、後ろ全部に広がるので一段厳しく見てください。</p>
+  <div class="card judge">
+    <label>報酬はどれくらい？</label>
+    <div class="opts" id="jReward">
+      <button class="opt" data-v="big" aria-pressed="false">神1個以上（神・消去・完全系・アストリッド等）</button>
+      <button class="opt" data-v="mid" aria-pressed="true">上級カオス3個・カオス10個クラス</button>
+      <button class="opt" data-v="small" aria-pressed="false">カオス2〜3個・上級高貴3個クラス</button>
+      <button class="opt" data-v="rune" aria-pressed="false">ルーン・合金など（値段不明）</button>
+    </div>
+    <label>刻印の数（＝波の数＋1）</label>
+    <div class="opts" id="jSlots">
+      <button class="opt" data-v="4" aria-pressed="false">4個（3波）</button>
+      <button class="opt" data-v="5" aria-pressed="true">5個（4波）</button>
+      <button class="opt" data-v="6" aria-pressed="false">6個（5波）</button>
+      <button class="opt" data-v="7" aria-pressed="false">7〜8個（6〜7波）</button>
+      <button class="opt" data-v="9" aria-pressed="false">9個（8波）</button>
+      <button class="opt" data-v="10" aria-pressed="false">10個（9波）</button>
+    </div>
+    <label>並びの中に危ない刻印はある？（複数可）</label>
+    <div class="opts" id="jDanger">
+      <button class="opt danger" data-v="blood" aria-pressed="false">瀉血（しゃけつ）</button>
+      <button class="opt danger" data-v="volc" aria-pressed="false">火山</button>
+      <button class="opt danger" data-v="para" aria-pressed="false">麻痺（まひ）</button>
+      <button class="opt danger" data-v="cycl" aria-pressed="false">竜巻（たつまき）</button>
+      <button class="opt danger" data-v="stone" aria-pressed="false">石</button>
+      <button class="opt danger" data-v="power" aria-pressed="false">力（他の刻印が約2倍）</button>
+    </div>
+    <div class="verdict warn" id="jOut" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <h3>「力」が何番目かで報酬が読める</h3>
+    <p>レムナントを開く前でも、<b>最初から光っている刻印とその位置</b>で目玉報酬が分かります。特に「力」の位置が重要です。</p>
+    <table>
+      <thead><tr><th>光っている刻印</th><th>位置</th><th>刻印の総数</th><th>目玉報酬</th></tr></thead>
+      <tbody>
+        <tr><td data-k="">力</td><td data-k="位置">3番目</td><td data-k="総数">4 / 5 / 6 / 9個</td><td data-k="目玉報酬">神のオーブ 1 / 2 / 3 / 10個</td></tr>
+        <tr><td data-k="">力</td><td data-k="位置">3番目</td><td data-k="総数">10個</td><td data-k="目玉報酬">アルダーの遺産、または神 最大10個</td></tr>
+        <tr><td data-k="">力</td><td data-k="位置">1番目</td><td data-k="総数">9個</td><td data-k="目玉報酬">カランドラの鏡</td></tr>
+        <tr><td data-k="">力</td><td data-k="位置">2番目</td><td data-k="総数">9個</td><td data-k="目玉報酬">ヒネコラの鍵</td></tr>
+        <tr><td data-k="">力</td><td data-k="位置">4番目</td><td data-k="総数">6 / 9個</td><td data-k="目玉報酬">完全な高貴 or 完全なカオス 1個</td></tr>
+        <tr><td data-k="">適応</td><td data-k="位置">1番目</td><td data-k="総数">6 / 8 / 9個</td><td data-k="目玉報酬">完全系 1 / 1 / 3個</td></tr>
+        <tr><td data-k="">勢い・火・魂</td><td data-k="位置">1 / 2 / 6番目</td><td data-k="総数">6〜7個</td><td data-k="目玉報酬">スキル／スピリットジェム原石 Lv20</td></tr>
+        <tr><td data-k="">虹色・死</td><td data-k="位置">1 / 3番目</td><td data-k="総数">5個</td><td data-k="目玉報酬">完全な宝石細工師のオーブ</td></tr>
+        <tr><td data-k="">竜巻・幻視</td><td data-k="位置">1 / 6番目</td><td data-k="総数">6〜9個</td><td data-k="目玉報酬">消去のオーブ 1〜3個</td></tr>
+      </tbody>
+    </table>
+    <p class="small">刻印10個は9波と長い代わりに、キャラに永続する「恩恵」が選べます（武器セット用パッシブ+1／全元素耐性+5%／スピリット+10／最大ライフ・マナ+5%）。見つけたら原則やる価値あり。エリアレベル78以上で出現。</p>
+  </div>
+</section>
+
+<section id="danger" class="view">
+  <h2>危ない刻印（出血剣・ブラッドマジック視点）</h2>
+  <p class="lead">誰でも危ない4つに、Fさんの構成で特に痛いものを足しました。これらが並ぶレムナントは<b>爆薬の線の最後に回すか、範囲に入れない</b>のが安全です。並びの中で<b>左にあるほど長く付き、右にあるほど最後の波だけ</b>で済みます。金枠が付くと後ろ全部に広がるので特に注意（詳しくは「爆薬のつなぎ方」の刻印の仕様）。</p>
+  <div class="grid grid2">
+    <div class="card">
+      <h3><span class="rune">瀉血</span>（しゃけつ）— 一番危ない</h3>
+      <p>敵が物理アタックの190%（力ありで260%）をライフとして吸い、ヒットで穢れた血（回復できないライフが増える）を付けてきます。<b>こちらは敵から吸えません。</b></p>
+      <p>ブラッドマジックでスキルコストもライフ払いのFさんは、回復手段がほぼ止まります。原則見送り、やるなら最後。</p>
+    </div>
+    <div class="card">
+      <h3><span class="rune">火山</span> — 火耐性不足に直撃</h3>
+      <p>追加の火ダメージ15%（力あり30%）、どのダメージでも発火し、燃える跡を残します。</p>
+      <p>いま火耐性が足りていないので、この波だけ急に痛くなります。火耐性が75%に届くまでは後回し。</p>
+    </div>
+    <div class="card">
+      <h3><span class="rune">麻痺</span>（まひ）</h3>
+      <p>追加の雷10%（力あり20%）、雷ヒットで麻痺がたまり、感電する跡を残します。止められて囲まれる形が危ない。</p>
+    </div>
+    <div class="card">
+      <h3><span class="rune">竜巻</span>（たつまき）— アーマー型に痛い</h3>
+      <p>ヒットでアーマー破壊・衰弱、確率で曝露（耐性低下）。アーマー約13,000で受ける形が崩れます。</p>
+    </div>
+    <div class="card">
+      <h3><span class="rune">石</span> — 物理が通りにくい</h3>
+      <p>アーマー付与＋スタン閾値+100%（力あり+200%）。物理ダメージが削られ、戦闘が長引いて被弾が増えます。出血剣では「倒しきれない」側の危険。</p>
+    </div>
+    <div class="card">
+      <h3>島の特別効果で即見送り</h3>
+      <ul class="tight">
+        <li><b>敵が物理ダメージを受けない</b> — 倒せない。絶対に範囲に入れない。</li>
+        <li><b>敵からライフとマナを吸えない</b> — 瀉血と同じ理由で危険。</li>
+        <li><b>敵のヒットが必ずクリティカル</b>／<b>火耐性を30%貫通</b> — 火耐性不足のうちは見送り。</li>
+        <li><b>倒してもフラスコのチャージが入らない</b> — 長戦で詰む。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <h3>逆に、拾って得な刻印</h3>
+    <div class="badges">
+      <span class="badge gold">富（敵のレアリティ上昇）</span>
+      <span class="badge ok">絆（レア増加）</span>
+      <span class="badge ok">力（報酬強化・ただし危険も約2倍）</span>
+      <span class="badge ok">死（合体して強敵化＝ドロップ増）</span>
+      <span class="badge ok">時（上位レアで復活）</span>
+      <span class="badge ok">誓約（増援を呼ぶ敵）</span>
+      <span class="badge">再誕（確率で蘇る）</span>
+      <span class="badge">知恵（経験値+100%）</span>
+    </div>
+    <p class="small">本気チェーンでは「富を最初に拾い、刻印7個以上のレムナントを最後にまとめる」が基本形。刻印4〜6個で得な刻印（富・力・死・絆・時・誓約）がなければ、液体ヴェリシウムで引き直すか見送ります。</p>
+  </div>
+</section>
+
+<section id="tablet" class="view">
+  <h2>石板の買い方</h2>
+  <p class="lead">大規模遠征の島に入るのは<b>照射の石板だけ</b>です。エクスペディションの石板は島では効かないので買わないでください。</p>
+  <div class="grid grid3">
+    <div class="card">
+      <h3>買わない（チェスト周回）</h3>
+      <p>石板の効果はほぼ「敵を倒したとき」に効くもの。チェスト開け中心なら投資ゼロが正解です。</p>
+      <div class="badges"><span class="badge ok">費用 0</span></div>
+    </div>
+    <div class="card">
+      <h3>安い2効果（標準）</h3>
+      <p>接頭辞2つ（下の優先順位から2つ）、「追加効果+1」なし。死ににくく、1枚で10マップ使えます。</p>
+      <div class="badges"><span class="badge gold">目安 1枚 神1個以下</span></div>
+    </div>
+    <div class="card">
+      <h3>本気3効果（上級）</h3>
+      <p>接尾辞「マップに追加のランダム効果+1」＋接頭辞2つ。3効果の石板は必ずこの形になります。</p>
+      <div class="badges"><span class="badge gold">目安 1枚 神1〜3個</span><span class="badge red">神5個超は見送り</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>接頭辞の優先順位（この順で探す）</h3>
+    <ol class="tight">
+      <li><b>モンスターの効果（エフェクティブ）増加</b> — 一番効く。ただし敵も一番硬くなる。死ぬなら外す。</li>
+      <li><b>レアモンスターの数 増加</b></li>
+      <li><b>モンスターのレアリティ 増加</b></li>
+      <li><b>アイテムのレアリティ 増加</b> — 4つの中では一番弱い。あってもよい、程度。</li>
+    </ol>
+    <ul class="tight">
+      <li><b>残り使用回数10回</b>のものを買う。回数が減った石板は割高。</li>
+      <li>「追加効果+1」付きを神10個で買うのは論外。5〜6個でも高い、というのが12月中旬の水準。</li>
+      <li>自作も可能：白い照射の石板に変成＋増強で2効果。良い接頭辞が付いたら王者のオーブ＋高貴なオーブ。1枚あたり高貴3個未満で作れる報告あり（アトラスの解禁条件あり）。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>何%以上を狙う？（厳選ライン）</h3>
+    <p>石板の%は、効果ごとに<b>決まった範囲の中でしか動きません</b>。だから「何%か」より先に「欲しい効果が2つ付いているか」を見て、その次に下のラインで比べます。</p>
+    <table>
+      <thead><tr><th>効果（優先順）</th><th>出る範囲</th><th>妥協ライン</th><th>狙い目</th><th>理想</th></tr></thead>
+      <tbody>
+        <tr><td data-k="">1. モンスターのエフェクティブ増加</td><td data-k="出る範囲">10〜15%</td><td data-k="妥協ライン">12%以上</td><td data-k="狙い目"><b>13%以上</b></td><td data-k="理想">14〜15%</td></tr>
+        <tr><td data-k="">2. レアモンスターの数 増加</td><td data-k="出る範囲">25〜35%</td><td data-k="妥協ライン">28%以上</td><td data-k="狙い目"><b>30%以上</b></td><td data-k="理想">33〜35%</td></tr>
+        <tr><td data-k="">3. モンスターのレアリティ増加</td><td data-k="出る範囲">15〜20%</td><td data-k="妥協ライン">16%以上</td><td data-k="狙い目"><b>18%以上</b></td><td data-k="理想">19〜20%</td></tr>
+        <tr><td data-k="">4. アイテムのレアリティ増加</td><td data-k="出る範囲">8〜12%</td><td data-k="妥協ライン">9%以上</td><td data-k="狙い目"><b>10%以上</b></td><td data-k="理想">11〜12%</td></tr>
+        <tr><td data-k="">接尾辞：追加のランダム効果</td><td data-k="出る範囲">+1個（%なし）</td><td data-k="妥協ライン">—</td><td data-k="狙い目"><b>付いているか否か</b></td><td data-k="理想">+1＋上の狙い目2つ</td></tr>
+      </tbody>
+    </table>
+    <ul class="tight">
+      <li><b>妥協ライン</b>＝安ければ買ってよい最低ライン。神1個払うなら、少なくとも片方は<b>狙い目</b>以上が欲しいところです。</li>
+      <li><b>理想</b>に割増を払ってよいのは本気チェーン用だけ。標準用は狙い目で十分です。</li>
+      <li>エフェクティブだけは例外で、<b>高いほど敵も硬くなります</b>。レア敵を倒すのに時間がかかる・死ぬようなら、10〜12%の低めでも正解です。無理に15%を狙わないでください。</li>
+    </ul>
+    <div class="callout gold">
+      <b class="t">%の差は、思ったより小さい</b>
+      エフェクティブ10%と15%の差は、1枚で5ポイント。石板2枚なら合計20%と30%、3枚なら30%と45%です。つまり「14%を15%にするために神を何個も上乗せする」より、「欲しい効果が2つ付いた石板を安く買う」方が得です。両方とも下限（例：エフェクティブ10%＋レア数25%）の石板は、安いときだけ買ってください。
+    </div>
+    <h3>組み合わせの見本</h3>
+    <div class="badges">
+      <span class="badge ok">○ 標準用：エフェクティブ13%＋レア数30%（神1個以下なら買い）</span>
+      <span class="badge ok">○ 標準用：レア数31%＋モンスターのレアリティ18%</span>
+      <span class="badge warn">△ エフェクティブ10%＋レア数25%（両方下限。安いときだけ）</span>
+      <span class="badge gold">◎ 本気用：追加効果+1＋エフェクティブ14%＋レア数32%（神1〜3個）</span>
+      <span class="badge red">× アイテムのレアリティ12%＋ゴールド35%（数字は高くても大規模遠征向きでない）</span>
+    </div>
+    <p class="small">優先外の効果は、%が高くても割増を払わないでください：マジックモンスター増加30〜40%／パックサイズ増加5〜7%／ゴールド増加25〜35%／経験値増加12〜18%／レアチェスト2〜3個。追加効果+1以外の接尾辞（ウェイストーン数量30〜40%など）も、本気用の価値にはなりません。</p>
+  </div>
+  <div class="card judge" id="pctJudge">
+    <h3>この石板、何点？（%判定）</h3>
+    <p class="small">見ている石板の数字を入れてください。付いていない効果は空欄のまま。最初は見本の数字が入っています。</p>
+    <div class="calcrow">
+      <div class="f"><span>エフェクティブ %</span><input type="number" id="pEff" value="13" min="0" max="99" step="1" inputmode="numeric" placeholder="10〜15"></div>
+      <div class="f"><span>レアモンスターの数 %</span><input type="number" id="pRareN" value="30" min="0" max="99" step="1" inputmode="numeric" placeholder="25〜35"></div>
+      <div class="f"><span>モンスターのレアリティ %</span><input type="number" id="pMonR" min="0" max="99" step="1" inputmode="numeric" placeholder="15〜20"></div>
+      <div class="f"><span>アイテムのレアリティ %</span><input type="number" id="pItemR" min="0" max="99" step="1" inputmode="numeric" placeholder="8〜12"></div>
+      <div class="f"><span>値段（神）</span><input type="number" id="pPrice" value="1" min="0" step="0.1" inputmode="decimal"></div>
+    </div>
+    <label>追加のランダム効果+1（接尾辞）</label>
+    <div class="opts" id="pPlus">
+      <button class="opt" data-v="no" aria-pressed="true">付いていない</button>
+      <button class="opt" data-v="yes" aria-pressed="false">付いている</button>
+    </div>
+    <div class="verdict ok" id="pOut" aria-live="polite"></div>
+  </div>
+  <div class="card">
+    <h3>1マップあたりの石板代を計算</h3>
+    <div class="calcrow">
+      <div class="f"><span>石板1枚の値段（神）</span><input type="number" id="tPrice" value="1" min="0" step="0.1" inputmode="decimal"></div>
+      <div class="f"><span>入れる枚数</span><input type="number" id="tCount" value="2" min="0" max="3" step="1" inputmode="numeric"></div>
+      <div class="f"><span>残り使用回数</span><input type="number" id="tUses" value="10" min="1" max="10" step="1" inputmode="numeric"></div>
+    </div>
+    <div class="calc-out" id="tOut" aria-live="polite"></div>
+    <p class="small">目安：1マップの石板代が神0.3個を超えるなら、その分を回収できる強さか自問。チェスト周回の実績報告は数時間で神20個超（1マップ神1個前後）なので、投資が重いと利益が消えます。</p>
+  </div>
+</section>
+
+<section id="waystone" class="view">
+  <h2>ウェイストーンの買い方・選び方</h2>
+  <p class="lead">ティアは<b>15で十分</b>。大規模遠征ではエリアレベル81になり、ティア16は高くて不要です。決めるのは「効果の数」と「中身」です。</p>
+  <div class="card">
+    <h3>効果の数で決まるもの</h3>
+    <table>
+      <thead><tr><th>効果の数</th><th>石板の枠</th><th>復活回数</th><th>向き</th></tr></thead>
+      <tbody>
+        <tr><td data-k="">2個</td><td data-k="石板の枠">1枚</td><td data-k="復活回数">4回</td><td data-k="向き">練習・安全重視</td></tr>
+        <tr><td data-k="">3個</td><td data-k="石板の枠">2枚</td><td data-k="復活回数">3回</td><td data-k="向き">安全チェスト周回</td></tr>
+        <tr><td data-k="">4個</td><td data-k="石板の枠">2枚</td><td data-k="復活回数">2回</td><td data-k="向き">チェスト周回の標準</td></tr>
+        <tr><td data-k="">5個</td><td data-k="石板の枠">2枚</td><td data-k="復活回数">1回</td><td data-k="向き"><b>Fさんの標準</b>。石板2枚＋保険1回</td></tr>
+        <tr><td data-k="">6個以上</td><td data-k="石板の枠">3枚</td><td data-k="復活回数">0回</td><td data-k="向き">石板3枚と引き換えに一発勝負</td></tr>
+        <tr><td data-k="">8個（コラプト）</td><td data-k="石板の枠">3枚</td><td data-k="復活回数">0回</td><td data-k="向き">本気チェーン専用</td></tr>
+      </tbody>
+    </table>
+    <p class="small">3枚目の石板は「死なない自信」とセット。失敗するとウェイストーンと石板の使用回数を全部失います。</p>
+  </div>
+  <div class="grid grid2">
+    <div class="card">
+      <h3>中身の優先順位</h3>
+      <ol class="tight">
+        <li><b>モンスターの効果 増加</b>（数値が高いほど良い）</li>
+        <li><b>モンスターのレアリティ 増加</b></li>
+        <li><b>アイテムのレアリティ 増加</b></li>
+      </ol>
+      <p><span class="badge red">パックサイズ増加は避ける</span></p>
+      <p class="small">敵の数が増えても大規模遠征の報酬はあまり増えず、囲まれて死ぬ原因になります。</p>
+    </div>
+    <div class="card">
+      <h3>Fさんが避ける効果</h3>
+      <ul class="tight">
+        <li><b>ライフ／マナを吸えない</b> — ブラッドマジックの回復が止まる</li>
+        <li><b>耐性を貫通する</b> — 特に火。火耐性不足のうちは即外し</li>
+        <li><b>最大耐性が下がる</b> — アーマー型でも元素で溶ける</li>
+        <li><b>追加の火ダメージ</b>が大きいもの — 火山の刻印と重なると危険</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card judge">
+    <h3>この石、使っていい？判定</h3>
+    <label>ティア</label>
+    <div class="opts" id="wTier">
+      <button class="opt" data-v="13" aria-pressed="false">13以下</button>
+      <button class="opt" data-v="14" aria-pressed="false">14</button>
+      <button class="opt" data-v="15" aria-pressed="true">15</button>
+      <button class="opt" data-v="16" aria-pressed="false">16</button>
+    </div>
+    <label>効果の数</label>
+    <div class="opts" id="wMods">
+      <button class="opt" data-v="3" aria-pressed="false">3個</button>
+      <button class="opt" data-v="4" aria-pressed="false">4個</button>
+      <button class="opt" data-v="5" aria-pressed="true">5個</button>
+      <button class="opt" data-v="6" aria-pressed="false">6個</button>
+      <button class="opt" data-v="8" aria-pressed="false">8個（コラプト）</button>
+    </div>
+    <label>中身（複数可）</label>
+    <div class="opts" id="wBody">
+      <button class="opt" data-v="eff" aria-pressed="true">モンスターの効果あり</button>
+      <button class="opt" data-v="pack" aria-pressed="false">パックサイズあり</button>
+      <button class="opt danger" data-v="noleech" aria-pressed="false">吸収不可</button>
+      <button class="opt danger" data-v="pen" aria-pressed="false">耐性貫通／最大耐性低下</button>
+    </div>
+    <div class="verdict ok" id="wOut" aria-live="polite"></div>
+    <p class="small">自作の手順：ティア15に錬金術のオーブ → 高貴なオーブで効果5〜6個まで（上級高貴は不要）→ 本気用はヴァールオーブでコラプトし、8効果になったものを残して他は売る。</p>
+  </div>
+</section>
+
+<section id="loot" class="view">
+  <h2>報酬と売り物</h2>
+  <p class="lead">「ルーンばっかり」に見えるのは正常です。神になるのはチェストと高額レムナント、そしてレア装備の当たりです。</p>
+  <div class="card">
+    <table>
+      <thead><tr><th>拾ったもの</th><th>扱い</th><th>目安（2026年12月下旬）</th></tr></thead>
+      <tbody>
+        <tr><td data-k="">神のオーブ</td><td data-k="扱い">通貨チェスト・「力3番目」レムナントから</td><td data-k="目安">そのまま神1個</td></tr>
+        <tr><td data-k="">完全なフラックス</td><td data-k="扱い">「落ちたる星」島の確定報酬など</td><td data-k="目安">神 約28〜31個（急騰中・要相場確認）</td></tr>
+        <tr><td data-k="">アストリッドの創造性</td><td data-k="扱い">レムナント報酬</td><td data-k="目安">神 約1.8個</td></tr>
+        <tr><td data-k="">消去のオーブ</td><td data-k="扱い">レムナント報酬。戦う価値あり</td><td data-k="目安">1個で高貴 約131個</td></tr>
+        <tr><td data-k="">完全な宝石細工師のオーブ</td><td data-k="扱い">レムナント報酬。戦う価値あり</td><td data-k="目安">1個で高貴 約161個</td></tr>
+        <tr><td data-k="">宮廷女官マンナンの残虐のルーン</td><td data-k="扱い">ルーンの中では高め</td><td data-k="目安">高貴 12〜17個（神にはならない）</td></tr>
+        <tr><td data-k="">ふつうのルーン・レッサーラーン</td><td data-k="扱い">まとめてカレンシー交換へ</td><td data-k="目安">単体では小銭</td></tr>
+        <tr><td data-k="">ティア5効果のレア装備</td><td data-k="扱い">本気チェーンの利益の柱。当たりは出品</td><td data-k="目安">良い物は神1〜5個</td></tr>
+        <tr><td data-k="">ログブック</td><td data-k="扱い">島の間の通常マップで補充（大規模遠征では戻らない）</td><td data-k="目安">買うと高貴 約28個</td></tr>
+      </tbody>
+    </table>
+    <p class="small">価格は2026年12月27日前後のスナップショットです。売る前にカレンシー交換で必ず確認してください。神1個＝高貴 約363個、カオス 約25個が当時の換算です。</p>
+  </div>
+</section>
+
+<section id="atlas" class="view">
+  <h2>アトラス設定（回し方別）</h2>
+  <p class="lead">名前は英語表記のまま載せます。ゲーム内表示と食い違ったらゲーム内を優先してください。</p>
+  <div class="card">
+    <table>
+      <thead><tr><th>パッシブ</th><th>チェスト／標準</th><th>本気チェーン</th><th>意味</th></tr></thead>
+      <tbody>
+        <tr><td data-k="">Double or Nothing</td><td data-k="チェスト／標準">Nothing</td><td data-k="本気チェーン">Double</td><td data-k="意味">Nothing＝刻印が次に伝わらない（戦闘が独立）。Double＝25%で2つ伝わる</td></tr>
+        <tr><td data-k="">Strategic Advantage</td><td data-k="チェスト／標準">Speed</td><td data-k="本気チェーン">どちらでも</td><td data-k="意味">Speed＝敵を半分倒すと次が爆発。Impact＝刻印持ちがライフ20%減で出る</td></tr>
+        <tr><td data-k="">Cultivate the Sea</td><td data-k="チェスト／標準">Water</td><td data-k="本気チェーン">Forest</td><td data-k="意味">島をそのバイオーム扱いに。Waterはチェスト通貨+20%と組む</td></tr>
+        <tr><td data-k="">Steady Development</td><td data-k="チェスト／標準">爆薬+1</td><td data-k="本気チェーン">レムナント+1</td><td data-k="意味">チェストは爆薬、チェーンはレムナントが欲しい</td></tr>
+        <tr><td data-k="">Expanding Territory</td><td data-k="チェスト／標準">遠征出現率</td><td data-k="本気チェーン">レムナント追加10%</td><td data-k="意味">ログブック補充か、レムナント数か</td></tr>
+        <tr><td data-k="">The Quest Continues</td><td data-k="チェスト／標準">取る</td><td data-k="本気チェーン">取る</td><td data-k="意味">エリアレベル+1、島の効果が最大3つに</td></tr>
+        <tr><td data-k="">Gaining Traction（勢いを得る）</td><td data-k="チェスト／標準">取らない</td><td data-k="本気チェーン">取る</td><td data-k="意味">終えたレムナントごとに後の敵レアリティ+50%</td></tr>
+        <tr><td data-k="">Water Mastery（本体ツリー）</td><td data-k="チェスト／標準">通貨</td><td data-k="本気チェーン">取らない</td><td data-k="意味">レベル75以上のWaterでチェスト通貨+20%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid grid2">
+    <div class="card">
+      <h3>マスター：ドリヤニ（本気用）</h3>
+      <p>効果8個の石と組む形。マップの効果1つごとにアイテムレアリティ・モンスターの効果・追加効果の確率が増え、復活+1も付きます。敵が一気に硬くなるので、死に始めたら下のジャドへ。</p>
+    </div>
+    <div class="card">
+      <h3>マスター：ジャド（安全用）</h3>
+      <p>ドリヤニで死ぬときの逃げ道。石板から「モンスターの効果」も外すと、さらに楽になります。利益は減りますが、マップを落とすより得です。</p>
+    </div>
+  </div>
+  <div class="callout ok">
+    <b class="t">ログブックの補充</b>
+    大規模遠征ではログブックは戻ってきません。補充は島と島の間の通常マップで、背の高い青い旗（刻印持ちの敵）を爆薬で掘る形。アトラスの「蒔かれた種」（刻印1つごとにログブック落下率+50%）があると集まりやすくなります。エリアレベル78（ティア14相当）から落ちます。
+  </div>
+</section>
+
+<section id="sources" class="view">
+  <h2>出典・価格の注意</h2>
+  <p class="lead">2026年12月29日に確認した情報です。</p>
+  <ul class="src">
+    <li>レムナント報酬・刻印・噂・アトラス設定：Raid Relay「PoE 2 Grand Expedition Farming 1.0」（12月27日更新）<br>https://raidrelay.com/poe-2-grand-expedition-farming</li>
+    <li>石板・ウェイストーンの選び方と価格目安：Exiles Base「PoE 2 Expedition farm 1.0」（12月19日）<br>https://exilesbase.com/blog/poe2-expedition-farm-1-0</li>
+    <li>刻印33種の日本語名と効果、危ない4刻印：FlameLitt「エクスペディションのルーン一覧」（12月16日）<br>https://flamelitt.com/poe2/expedition-runes/</li>
+    <li>石板枠と復活回数の対応、石板の効果の数値範囲：Worst Guides Ever「Precursor Tablets Crafting Guide 1.0」<br>https://worstguidesever.com/poe2-precursor-tablet-crafting-guide/</li>
+    <li>石板モッドの数値範囲（日本語名）：PoE2攻略Wiki「石板のモッドと使い方」（12月14日更新）<br>https://gamerch.com/poe2/994366</li>
+    <li>大規模遠征で狙う照射の石板の効果：Odealo「Path of Exile 2 Expedition Guide」（12月22日更新）<br>https://odealo.com/articles/path-of-exile-2-expedition-guide</li>
+  </ul>
+  <p>価格はすべて2026年12月下旬のスナップショットで、リーグ相場で動きます。買う・売る前にカレンシー交換で確認してください。日本語名はゲーム内表示を優先します。石板の「妥協ライン・狙い目・理想」は、確認した数値範囲から引いた買い方の目安です。</p>
+</section>
+</main>
+<div class="bottombar" id="bottomBar" hidden>
+  <div class="inner">
+    <button type="button" class="back" id="backBottom">← 一覧に戻る</button>
+    <button type="button" class="next" id="nextBottom">次の項目 ›</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  function pressGroup(id, multi, cb){
+    var box=document.getElementById(id);
+    box.addEventListener("click",function(e){
+      var b=e.target.closest(".opt"); if(!b) return;
+      if(multi){ b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true"?"false":"true"); }
+      else{
+        box.querySelectorAll(".opt").forEach(function(o){o.setAttribute("aria-pressed","false");});
+        b.setAttribute("aria-pressed","true");
+      }
+      cb();
+    });
+  }
+  function val(id){ var b=document.querySelector("#"+id+" .opt[aria-pressed='true']"); return b?b.dataset.v:null; }
+  function vals(id){ return Array.prototype.map.call(document.querySelectorAll("#"+id+" .opt[aria-pressed='true']"),function(b){return b.dataset.v;}); }
+
+  /* ---- 回し方プラン ---- */
+  var PLANS={
+    safe:{title:"安全チェスト周回",rows:[
+      ["ウェイストーン","ティア15・効果4個（復活2回）。錬金術のオーブでレア化してそのまま。死ぬならティア14へ。"],
+      ["石板","入れない。チェスト中心では効果がほぼ働かない。"],
+      ["アトラス","Double or Nothing＝Nothing（刻印を伝えない）。Cultivate the Sea＝Water＋Water Masteryでチェスト通貨+20%。Steady Development＝爆薬+1。"],
+      ["島での動き","明るい金色の通貨チェストを最優先に、暗いチェストは通り道で。青い星（レムナント）は爆発範囲の外。"],
+      ["レムナント","神1個以上・消去・完全系のときだけ、最後に単体で戦う。"],
+      ["費用","ログブック代のみ（高貴 約28個）。利益はほぼ丸取り。"]]},
+    std:{title:"標準（チェスト＋得なレムナント）",rows:[
+      ["ウェイストーン","ティア15・効果5個（石板2枚・復活1回）。中身はモンスターの効果＞モンスターのレアリティ＞アイテムのレアリティ。パックサイズと吸収不可・耐性貫通は外す。"],
+      ["石板","照射の石板2枚。安い2効果（1枚 神1個以下・使用回数10回）。接頭辞はモンスターの効果／レア数／モンスターのレアリティから2つ。"],
+      ["アトラス","Double or Nothing＝Nothingのまま。富・絆・力の刻印だけ先につなぎ、神報酬と通貨チェストは最後。"],
+      ["島での動き","下見してから置く。富→絆・力→死・時・誓約→神報酬→通貨チェストの順。危ない4刻印（瀉血・火山・麻痺・竜巻）は範囲外か最後。"],
+      ["レムナント","神1個以上は戦う。上級カオス3個クラスは刻印5個以下で危ない刻印なしのときだけ。ルーン報酬は見送り。"],
+      ["費用","石板代は1マップ神0.2個前後まで。ログブック代と合わせて回収できる範囲。"]]},
+    juice:{title:"本気チェーン",rows:[
+      ["ウェイストーン","ティア15・効果8個（コラプト、復活0回）。モンスターの効果最大を狙い、パックサイズは避ける。ティア16は不要。"],
+      ["石板","照射の石板3枚。「追加のランダム効果+1」＋接頭辞2つ（1枚 神1〜3個、5個超は見送り）。"],
+      ["アトラス／マスター","Double or Nothing＝Double、Gaining Traction取得、Cultivate the Sea＝Forest。マスターはドリヤニ。死ぬならジャド＋石板からモンスターの効果を外す。"],
+      ["島での動き","液体ヴェリシウム持参。富を最初に拾い、得な刻印を集めて、刻印7個以上のレムナントを最後にまとめる。刻印4〜6個で得な刻印がなければ引き直す。"],
+      ["レムナント","神1個以上の報酬は刻印の伝わり方に関係なく取る。レア装備（ティア5効果）も拾って出品。"],
+      ["費用","石板3枚で神3〜9個／10マップ＋石と液体ヴェリシウム。最難関コンテンツなので、死に続けると赤字。"]]}
+  };
+  var planCard=document.getElementById("planCard");
+  function renderPlan(key){
+    var p=PLANS[key];
+    var h="<h3>"+p.title+" の中身</h3>";
+    p.rows.forEach(function(r){ h+='<div class="row"><div class="k">'+r[0]+'</div><div>'+r[1]+"</div></div>"; });
+    planCard.innerHTML=h;
+  }
+  document.querySelectorAll(".mode").forEach(function(b){
+    b.addEventListener("click",function(){
+      document.querySelectorAll(".mode").forEach(function(o){o.setAttribute("aria-pressed","false");});
+      b.setAttribute("aria-pressed","true");
+      renderPlan(b.dataset.mode);
+    });
+  });
+  renderPlan("std");
+
+  /* ---- 入る前チェック ---- */
+  document.querySelectorAll("#preCheck button").forEach(function(b){
+    b.addEventListener("click",function(){
+      b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true"?"false":"true");
+    });
+  });
+
+  /* ---- レムナント判定 ---- */
+  var DANGER_NAME={blood:"瀉血",volc:"火山",para:"麻痺",cycl:"竜巻",stone:"石",power:"力"};
+  function judge(){
+    var reward=val("jReward"), slots=parseInt(val("jSlots"),10), danger=vals("jDanger");
+    var hard=danger.filter(function(d){return d==="blood"||d==="volc"||d==="para"||d==="cycl";});
+    var out=document.getElementById("jOut"), cls, title, body;
+    var waves=slots-1;
+    if(slots===10){
+      cls="ok"; title="やる価値あり（永続の恩恵）";
+      body="刻印10個は9波と長い代わりに、キャラに永続する恩恵（武器セット用パッシブ+1／全元素耐性+5%／スピリット+10／最大ライフ・マナ+5%）が選べます。";
+      if(hard.length) body+="ただし危ない刻印（"+hard.map(function(d){return DANGER_NAME[d];}).join("・")+"）入りなので、爆薬の線の最後に回して、死んでも良い状態で挑んでください。";
+    }else if(danger.indexOf("blood")>=0 && reward!=="big"){
+      cls="ng"; title="見送り（瀉血入り）";
+      body="瀉血は敵から吸えなくなり、穢れた血で回復も削られます。ブラッドマジックのFさんには一番相性が悪い刻印です。爆発範囲に入れないでください。";
+    }else if(reward==="big"){
+      if(hard.length>=2){ cls="warn"; title="最後に回して戦う"; body="神1個以上の報酬は取る価値がありますが、危ない刻印が"+hard.length+"個（"+hard.map(function(d){return DANGER_NAME[d];}).join("・")+"）入っています。他を全部終えてから、単体で挑んでください。"; }
+      else{ cls="ok"; title="戦う"; body="神1個以上の報酬は、刻印の伝わり方に関係なく取る価値があります。"+waves+"波、最後の波が一番強いので、フラスコを残して入ってください。"; }
+    }else if(reward==="mid"){
+      if(slots<=5 && hard.length===0){ cls="ok"; title="戦ってよい"; body=waves+"波で危ない刻印なし。上級カオス3個（高貴 約134個）クラスなら割に合います。"; }
+      else if(hard.length>0){ cls="warn"; title="無理しなくてよい"; body="報酬に対して危ない刻印（"+hard.map(function(d){return DANGER_NAME[d];}).join("・")+"）が重いです。チェストを優先し、余裕があるときだけ最後に。"; }
+      else{ cls="warn"; title="見送り寄り"; body=waves+"波は報酬に対して長いです。同じ時間で次の島のチェストを開ける方が稼げます。"; }
+    }else if(reward==="small"){
+      if(slots<=4 && hard.length===0){ cls="warn"; title="通り道なら"; body="カオス2〜3個（高貴 31〜46個）は"+waves+"波でも割に合いにくい水準。爆薬が余っていて通り道のときだけ。"; }
+      else{ cls="ng"; title="見送り"; body="この報酬で"+waves+"波は割に合いません。上級高貴3個は高貴3個分です。チェストへ回ってください。"; }
+    }else{
+      cls="warn"; title="値段を確認してから";
+      body="ルーン・合金は大半が小銭です（宮廷女官マンナンの残虐でも高貴12〜17個）。アストリッドの創造性（神 約1.8個）や完全系が見えたら戦う側に倒してください。";
+      if(hard.length) body+="危ない刻印（"+hard.map(function(d){return DANGER_NAME[d];}).join("・")+"）入りなら見送りでよいです。";
+    }
+    if(danger.indexOf("power")>=0 && slots!==10) body+=" 「力」入りなので他の刻印の数字は約2倍、報酬も上がっています。";
+    if(danger.indexOf("stone")>=0 && reward!=="big") body+=" 「石」は物理が通りにくく長引きます。";
+    out.className="verdict "+cls;
+    out.innerHTML='<span class="vt">'+title+"</span>"+body;
+  }
+  pressGroup("jReward",false,judge); pressGroup("jSlots",false,judge); pressGroup("jDanger",true,judge);
+  judge();
+
+  /* ---- 石板コスト計算 ---- */
+  function calcTablet(){
+    var price=parseFloat(document.getElementById("tPrice").value)||0;
+    var count=parseFloat(document.getElementById("tCount").value)||0;
+    var uses=parseFloat(document.getElementById("tUses").value)||1;
+    if(uses<1)uses=1;
+    var per=price*count/uses;
+    var ex=Math.round(per*363);
+    var note = per===0 ? "投資ゼロ。チェスト周回はこれで正解です。"
+      : per<=0.2 ? "軽い投資です。標準の回し方に合います。"
+      : per<=0.3 ? "やや重め。レムナントで回収できる強さか確認を。"
+      : "重い投資です。本気チェーンで安定して勝てないと赤字になります。";
+    document.getElementById("tOut").innerHTML=
+      '1マップあたり <span class="big">神 '+per.toFixed(2)+' 個</span>（高貴 約'+ex+'個）<br>'+note;
+  }
+  ["tPrice","tCount","tUses"].forEach(function(id){
+    document.getElementById(id).addEventListener("input",calcTablet);
+  });
+  calcTablet();
+
+  /* ---- 石板%判定 ---- */
+  var PCT_FIELDS=[
+    {id:"pEff",  name:"モンスターのエフェクティブ", min:10, max:15, comp:12, target:13, w:4},
+    {id:"pRareN",name:"レアモンスターの数",         min:25, max:35, comp:28, target:30, w:3},
+    {id:"pMonR", name:"モンスターのレアリティ",     min:15, max:20, comp:16, target:18, w:2.5},
+    {id:"pItemR",name:"アイテムのレアリティ",       min:8,  max:12, comp:9,  target:10, w:1.5}
+  ];
+  function judgePct(){
+    var plus = val("pPlus")==="yes";
+    var price = parseFloat(document.getElementById("pPrice").value);
+    if(isNaN(price)) price=0;
+    var lines=[], scoreSum=0, wSum=0, entered=0, targetHits=0;
+    PCT_FIELDS.forEach(function(f){
+      var raw=document.getElementById(f.id).value;
+      if(raw===""||raw===null) return;
+      var v=parseFloat(raw); if(isNaN(v)) return;
+      entered++;
+      var pos=(v-f.min)/(f.max-f.min);
+      if(pos<0)pos=0; if(pos>1)pos=1;
+      scoreSum+=pos*f.w; wSum+=f.w;
+      var badge, label;
+      if(v>=f.target){ badge="ok"; label="狙い目以上"; targetHits++; }
+      else if(v>=f.comp){ badge="warn"; label="妥協ライン以上"; }
+      else{ badge="red"; label="下限寄り（"+f.min+"〜"+f.max+"%の範囲）"; }
+      lines.push('<div class="pctline"><span class="pn">'+f.name+'</span><span class="pv">'+v+'%</span><span class="badge '+badge+'">'+label+"</span></div>");
+    });
+    var out=document.getElementById("pOut"), cls, title, msg;
+    if(entered===0){
+      cls="warn"; title="数字を入れてください";
+      msg="付いている効果の%を入れる（付いていない効果は空欄）と、その石板が妥協ライン・狙い目のどちらか判定します。";
+      out.className="verdict "+cls;
+      out.innerHTML='<span class="vt">'+title+"</span>"+msg;
+      return;
+    }
+    var score=Math.round(scoreSum/wSum*100);
+    if(plus && price>5){
+      cls="ng"; title="高すぎます（見送り）";
+      msg="追加効果+1付きでも神5個超は割高です。同じ条件を神1〜3個で探してください。";
+    }else if(plus && entered>=2 && score>=50 && price<=3){
+      cls="ok"; title="本気用に買ってよい石板です";
+      msg="追加効果+1に、狙い目クラスの効果が付いています。神"+price+"個なら本気チェーンの目安（神1〜3個）の範囲内です。";
+    }else if(plus && entered>=2 && score>=50){
+      cls="warn"; title="石板自体は良いが、値段が高い";
+      msg="追加効果+1に狙い目クラスの効果が付いた良い石板ですが、神"+price+"個は本気用の目安（神1〜3個）を超えています。同じ条件を神1〜3個で探し直してください。";
+    }else if(plus && entered>=2){
+      cls="warn"; title="本気用としては物足りない";
+      msg="追加効果+1は付いていますが、%が下限寄りです。買うなら神1個前後まで。それ以上なら、狙い目2つの石板を探し直してください。";
+    }else if(plus){
+      cls="warn"; title="効果が1つだけでは弱い";
+      msg="追加効果+1の横に、欲しい効果がもう1つ付いた石板を狙ってください。";
+    }else if(entered>=2 && score>=40 && price<=1){
+      cls="ok"; title="標準用に買ってよい石板です";
+      msg="欲しい効果が2つ付いて、%も妥協ライン〜狙い目に届いています。神"+price+"個なら標準の目安（神1個以下）です。";
+    }else if(entered>=2 && score>=40){
+      cls="warn"; title="石板は良いが、値段が高い";
+      msg="追加効果+1なしの2効果は神1個以下が目安です。神"+price+"個払うなら、追加効果+1付きを探してください。";
+    }else if(entered>=2){
+      cls="warn"; title="両方とも下限寄り";
+      msg="組み合わせ自体は合っていますが、%が低い石板です。安いときだけ買って、神1個は払わないでください。";
+    }else{
+      cls="warn"; title="効果1つだけの石板";
+      msg="大規模遠征では、欲しい効果が2つ付いた石板が基本です。1つだけなら、かなり安いときのつなぎ用です。";
+    }
+    if(entered>=2 && targetHits===0 && cls==="ok"){ cls="warn"; }
+    out.className="verdict "+cls;
+    out.innerHTML='<span class="vt">'+title+"（%の伸び "+score+"点）</span>"+msg+
+      '<div style="margin-top:10px">'+lines.join("")+"</div>"+
+      '<div class="small" style="margin-top:8px">点数は「出る範囲の中でどれだけ上か」を優先順位で重み付けした目安です。組み合わせと値段が先、点数は後で見てください。</div>';
+  }
+  PCT_FIELDS.forEach(function(f){
+    document.getElementById(f.id).addEventListener("input",judgePct);
+  });
+  document.getElementById("pPrice").addEventListener("input",judgePct);
+  pressGroup("pPlus",false,judgePct);
+  judgePct();
+
+  /* ---- ウェイストーン判定 ---- */
+  function judgeWay(){
+    var tier=parseInt(val("wTier"),10), mods=parseInt(val("wMods"),10), body=vals("wBody");
+    var slots = mods>=6?3:2, revives = mods>=6?0:(6-mods);
+    var out=document.getElementById("wOut"), cls,title,msg;
+    if(body.indexOf("noleech")>=0 || body.indexOf("pen")>=0){
+      cls="ng"; title="使わない（売るか別の石へ）";
+      msg="吸収不可・耐性貫通・最大耐性低下は、いまの構成（ブラッドマジック＋火耐性不足）で死因になります。効果の数が良くても外してください。";
+    }else if(tier<=13){
+      cls="warn"; title="金策には物足りない";
+      msg="エリアレベルが低く、上級・完全系の通貨が出にくくなります。ティア14以上（エリアレベル79で完全系が出現）を狙ってください。";
+    }else if(mods===8){
+      cls="warn"; title="本気チェーン専用";
+      msg="石板3枚・復活0回。ドリヤニ＋3効果石板と組む最難関の形です。標準の周回には重すぎます。";
+    }else if(mods===6){
+      cls="warn"; title="石板3枚と引き換えに一発勝負";
+      msg="復活0回です。死なない自信がある島（島の効果が良いとき）だけに使ってください。";
+    }else if(mods===5){
+      cls="ok"; title="標準にぴったり";
+      msg="石板2枚・復活1回。安い2効果の照射石板と組む、いまの推奨形です。";
+    }else{
+      cls="ok"; title="安全に回せる";
+      msg="石板"+slots+"枚・復活"+revives+"回。チェスト周回や練習に合います。慣れたら効果5個へ。";
+    }
+    if(body.indexOf("pack")>=0 && cls!=="ng") msg+=" パックサイズ入りは大規模遠征では不利寄りなので、次に買う石では外してください。";
+    if(body.indexOf("eff")<0 && cls==="ok") msg+=" モンスターの効果が付くと、同じ石でも報酬が一段上がります。";
+    if(tier===16) msg+=" ティア16は大規模遠征では不要で割高です。売ってティア15を複数買う方が得なことが多いです。";
+    out.className="verdict "+cls;
+    out.innerHTML='<span class="vt">'+title+"</span>"+msg;
+  }
+  pressGroup("wTier",false,judgeWay); pressGroup("wMods",false,judgeWay); pressGroup("wBody",true,judgeWay);
+  judgeWay();
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var ORDER=["plan","before","chain","judge","danger","tablet","waystone","loot","atlas","sources"];
+  var home=document.getElementById("home");
+  var bar=document.getElementById("detailBar");
+  var bottom=document.getElementById("bottomBar");
+  var title=document.getElementById("detailTitle");
+  var nextBtn=document.getElementById("nextBottom");
+  var current=null;
+  function show(){
+    var id=(location.hash||"").replace("#","");
+    ORDER.forEach(function(k){
+      document.getElementById(k).classList.toggle("active", k===id);
+    });
+    if(ORDER.indexOf(id)>=0){
+      current=id;
+      home.classList.remove("active");
+      bar.hidden=false; bottom.hidden=false;
+      var h=document.querySelector("#"+id+" > h2");
+      title.textContent=h?h.textContent:"";
+      var idx=ORDER.indexOf(id);
+      if(idx<ORDER.length-1){
+        var nh=document.querySelector("#"+ORDER[idx+1]+" > h2");
+        nextBtn.disabled=false;
+        nextBtn.textContent="次："+(nh?nh.textContent.replace(/（.*）/,""):"")+" ›";
+      }else{
+        nextBtn.disabled=true;
+        nextBtn.textContent="最後の項目です";
+      }
+    }else{
+      current=null;
+      home.classList.add("active");
+      bar.hidden=true; bottom.hidden=true;
+    }
+    window.scrollTo(0,0);
+  }
+  function goHome(){ location.hash="home"; }
+  document.getElementById("backTop").addEventListener("click",goHome);
+  document.getElementById("backBottom").addEventListener("click",goHome);
+  nextBtn.addEventListener("click",function(){
+    if(!current) return;
+    var idx=ORDER.indexOf(current);
+    if(idx<ORDER.length-1) location.hash=ORDER[idx+1];
+  });
+  window.addEventListener("hashchange",show);
+  show();
+})();
+</script>
+</body>
+</html>
